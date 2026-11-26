@@ -65,15 +65,21 @@ def browse_post(topic: str,
             post_query = db.query(models.Post).filter(models.Post.post_id == post.post_id).first()
             print(post_query)
             reactions_query = (db.query(models.Reaction.reaction_type)
-                               .join(models.Post, models.Reaction.post_id == models.Post.post_id))
+                               .filter(models.Reaction.post_id == post.post_id))
             likes_count = reactions_query.filter(models.Reaction.reaction_type == "like").count()
             dislikes_count = reactions_query.filter(models.Reaction.reaction_type == "dislike").count()
+            comments_query = (db.query(models.Comment)
+                               .filter(models.Comment.post_id == post.post_id)
+                              .order_by(models.Comment.comment_ts.desc()).all())
+            comments_list = [comment.comment_text for comment in comments_query]
+            print(comments_list)
             posts_to_return.append({
                 "title": post_query.title,
                 "body": post_query.body,
                 "expiration_ts": post_query.expiration_ts,
                 "like_count": likes_count,
                 "dislike_count": dislikes_count,
+                "comments": comments_list,
             })
     else:
         posts = db.query(models.Post).all()
