@@ -69,7 +69,7 @@ def test_tc10(client_db, add_tech_posts, all_four_login):
     assert nestor_like.status_code == 200
     assert nestor_dislike.status_code == 200
 
-    tech_browse = client.get("piazza_posts/post/topic/tech",
+    tech_browse = client.get("piazza_posts/post?topic=tech",
                               headers={"Authorization": f"Bearer {olga_token}"}
                               )
     print(tech_browse)

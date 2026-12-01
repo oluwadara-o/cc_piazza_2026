@@ -33,7 +33,7 @@ def test_tc12(client_db, add_tech_posts, all_four_login):
     assert olga_comment_2.status_code == 200
     assert nick_comment_2.status_code == 200
 
-    tech_browse = client.get("piazza_posts/post/topic/tech",
+    tech_browse = client.get("piazza_posts/post?topic=tech",
                               headers={"Authorization": f"Bearer {olga_token}"}
                               )
     print(tech_browse)

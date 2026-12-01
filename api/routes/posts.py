@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 
@@ -48,42 +49,58 @@ def create_post(post: schemas.PostCreate,
              "username": current_user.username
              }
 
+def structure_post(db, post):
+    reactions_query = (db.query(models.Reaction.reaction_type)
+                       .filter(models.Reaction.post_id == post.post_id))
+    likes_count = reactions_query.filter(models.Reaction.reaction_type == "like").count()
+    dislikes_count = reactions_query.filter(models.Reaction.reaction_type == "dislike").count()
+    comments_query = (db.query(models.Comment)
+                      .filter(models.Comment.post_id == post.post_id)
+                      .order_by(models.Comment.comment_ts.desc()).all())
+    comments_list = [comment.comment_text for comment in comments_query]
+    return {
+        "title": post.title,
+        "body": post.body,
+        "expiration_ts": post.expiration_ts,
+        "like_count": likes_count,
+        "dislike_count": dislikes_count,
+        "comments": comments_list,
+    }
+
 #TODO debug/define response model PostBrowseResponse
-@router.get("/post/topic/{topic}")
-def browse_post(topic: str,
+@router.get("/post")
+def browse_post(topic: Optional[str] = None, status: Optional[str] = None,
                 current_user: models.User = Depends(get_current_user),
                                 db: Session = Depends(get_db)):
-    # Create a database user.
-    # The password is hashed before it is stored.
+    # Get all the posts
+    posts_query = db.query(models.Post)
+    posts_to_return = []
     if topic:
-        print(db.query(models.Topic).first().topic_name)
-        print(topic)
-        posts = db.query(models.Topic).filter(models.Topic.topic_name == topic).all()
-        posts_to_return = []
-        for post in posts:
-            print(post.post_id)
-            post_query = db.query(models.Post).filter(models.Post.post_id == post.post_id).first()
-            print(post_query)
-            reactions_query = (db.query(models.Reaction.reaction_type)
-                               .filter(models.Reaction.post_id == post.post_id))
-            likes_count = reactions_query.filter(models.Reaction.reaction_type == "like").count()
-            dislikes_count = reactions_query.filter(models.Reaction.reaction_type == "dislike").count()
-            comments_query = (db.query(models.Comment)
-                               .filter(models.Comment.post_id == post.post_id)
-                              .order_by(models.Comment.comment_ts.desc()).all())
-            comments_list = [comment.comment_text for comment in comments_query]
-            print(comments_list)
-            posts_to_return.append({
-                "title": post_query.title,
-                "body": post_query.body,
-                "expiration_ts": post_query.expiration_ts,
-                "like_count": likes_count,
-                "dislike_count": dislikes_count,
-                "comments": comments_list,
-            })
-    else:
-        posts = db.query(models.Post).all()
+        # Overwrite posts_query with new query for simplicity as no filter is applied yet
+        posts_query = (posts_query
+                       .join(models.Topic, models.Topic.post_id == models.Post.post_id)
+                       .filter(models.Topic.topic_name == topic))
+    if status and status.lower() == "live":
+        posts_query = posts_query.filter(models.Post.expiration_ts >= datetime.now())
+    posts = posts_query.all()
+
+    for post in posts:
+        post_output = structure_post(db, post)
+        posts_to_return.append(post_output)
 
     return posts_to_return
+
+
+@router.get("/post/{post_id}")
+def browse_post(post_id: int,
+                current_user: models.User = Depends(get_current_user),
+                                db: Session = Depends(get_db)):
+    # Get all the posts
+    posts_query = db.query(models.Post).filter(models.Post.post_id == post_id).first()
+    if posts_query:
+        post_output = structure_post(db, posts_query)
+        return post_output
+    else:
+        raise HTTPException(status_code=404, detail="Post not found")
 
 
