@@ -3,17 +3,15 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from api import schemas
+from api.schemas import PostBrowseResponse, PostBrowseSingleResponse
 from database import get_db, models
-# from models import topics
 from security import get_current_user
 
 router = APIRouter()
 
-# def get_profile(current_user: models.User = Depends(get_current_user)):
 
 @router.post("/post", response_model=schemas.PostCreateResponse, status_code=201)
 def create_post(post: schemas.PostCreate,
@@ -58,17 +56,21 @@ def structure_post(db, post):
                       .filter(models.Comment.post_id == post.post_id)
                       .order_by(models.Comment.comment_ts.desc()).all())
     comments_list = [comment.comment_text for comment in comments_query]
+    status = 'Live' if post.expiration_ts < datetime.now() else 'Expired'
     return {
+        "post_id": post.post_id,
+        "author": post.username,
         "title": post.title,
         "body": post.body,
+        "creation_ts": post.creation_ts,
         "expiration_ts": post.expiration_ts,
+        "expiration_status": status,
         "like_count": likes_count,
         "dislike_count": dislikes_count,
         "comments": comments_list,
     }
 
-#TODO debug/define response model PostBrowseResponse
-@router.get("/post")
+@router.get("/post", response_model=PostBrowseResponse)
 def browse_post(topic: Optional[str] = None, status: Optional[str] = None,
                 current_user: models.User = Depends(get_current_user),
                                 db: Session = Depends(get_db)):
@@ -79,22 +81,25 @@ def browse_post(topic: Optional[str] = None, status: Optional[str] = None,
         # Overwrite posts_query with new query for simplicity as no filter is applied yet
         posts_query = (posts_query
                        .join(models.Topic, models.Topic.post_id == models.Post.post_id)
-                       .filter(models.Topic.topic_name == topic))
+                       .filter(models.Topic.topic_name == topic.lower()))
     if status and status.lower() == "live":
-        posts_query = posts_query.filter(models.Post.expiration_ts >= datetime.now())
+        posts_query = posts_query.filter(models.Post.expiration_ts > datetime.now())
     posts = posts_query.all()
 
     for post in posts:
         post_output = structure_post(db, post)
         posts_to_return.append(post_output)
 
-    return posts_to_return
+    return {"posts": posts_to_return}
 
 
-@router.get("/post/{post_id}")
+@router.get("/post/{post_id}", response_model=PostBrowseSingleResponse)
 def browse_post(post_id: int,
                 current_user: models.User = Depends(get_current_user),
                                 db: Session = Depends(get_db)):
+    return get_post(post_id, db)
+
+def get_post(post_id: int, db: Session = Depends(get_db)):
     # Get all the posts
     posts_query = db.query(models.Post).filter(models.Post.post_id == post_id).first()
     if posts_query:

@@ -4,8 +4,9 @@ from pydantic import BaseModel, Field
 
 
 class ReactPost(BaseModel):
-    reaction_type: Literal['like', 'dislike']
+    value: Literal['like', 'dislike']
 
 class ReactResponse(BaseModel):
     post_id: int
-    reaction_type: Literal['like', 'dislike']
+    like_count: int
+    dislike_count: int

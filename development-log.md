@@ -57,3 +57,14 @@ Feat: add comments to post Dara 26/11/2026 00:06
 Feat: update get requests for browsing posts Dara 01/12/2026 02:02
 
 Feat: add new topic endpoint and development log
+
+Fix: Modify logic to align with requirements
+Fix requests to rename variables
+Add required responses including a like count, username etc to posts
+Remove piazza_posts/ prefix to align with requirements
+I was having trouble with getting the responsemodel to accept a bare list,
+so I embedded inside of "posts"
+Have topics also use the same response model
+Make sure comments and reaction can't be added to expired posts
+Change ts types in posts to DateTime to allow native comaprisons
+TODO: add asserts inside of set up code to make source of errors clear

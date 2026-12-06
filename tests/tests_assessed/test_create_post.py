@@ -11,7 +11,7 @@ import pytest
 
 import database.models as models
 from database import get_db
-from test_auth import all_four_login, all_four_register, OLGA, NICK, MARY
+from .test_auth import all_four_login, all_four_register, OLGA, NICK, MARY
 
 olga_post = {"title": "The Importance of AI",
              "body": "AvecVou",
@@ -27,14 +27,14 @@ nick_post = {"title": "HPC Moredenisation",
 
 mary_post = {"title": "BDT optiomisations at the LHC",
              "body": "AvecVou",
-             "topics": ["Tech", "Physics"],
+             "topics": ["Tech", "Politics"],
              "expires_at": datetime.strftime(datetime.now() + timedelta(hours=24), "%Y-%m-%d %H:%M:%S"),
              }
 
 
 def test_tc03(client, all_four_login):
     olga_login, nick_login, mary_login, nest_login = all_four_login
-    profile = client.post("piazza_posts/post",
+    profile = client.post("post",
                           json={"title": "Hello Calgary",
                                 "body": "AvecVou",
                                 "topics": ["Poetry"],
@@ -51,7 +51,7 @@ def test_tc04(client_db, all_four_login):
 
     olga_login, nick_login, mary_login, nest_login = all_four_login
     token = olga_login.json()["access_token"]
-    profile = client.post("piazza_posts/post",
+    profile = client.post("post",
                           headers={"Authorization": f"Bearer {token}"},
                           json=olga_post
                           )
@@ -70,15 +70,15 @@ def test_tc04(client_db, all_four_login):
 @pytest.fixture
 def add_tech_posts(client, all_four_login):
     olga_token, nick_token, mary_token, nest_token = [login.json()["access_token"] for login in all_four_login]
-    olga_post_r = client.post("piazza_posts/post",
+    olga_post_r = client.post("post",
                               headers={"Authorization": f"Bearer {olga_token}"},
                               json=olga_post
                               )
-    nick_post_r = client.post("piazza_posts/post",
+    nick_post_r = client.post("post",
                               headers={"Authorization": f"Bearer {nick_token}"},
                               json=nick_post
                               )
-    mary_post_r = client.post("piazza_posts/post",
+    mary_post_r = client.post("post",
                               headers={"Authorization": f"Bearer {mary_token}"},
                               json=mary_post
                               )
@@ -93,15 +93,15 @@ def test_tc05_06(client_db, add_tech_posts):
     client, db_gen_func = client_db
 
     # olga_token, nick_token, mary_token, nest_token = [login.json()["access_token"] for login  in all_four_login]
-    # olga_post_r = client.post("piazza_posts/post",
+    # olga_post_r = client.post("post",
     #                       headers={"Authorization": f"Bearer {olga_token}"},
     #                       json=olga_post
     #                       )
-    # nick_post_r = client.post("piazza_posts/post",
+    # nick_post_r = client.post("post",
     #                       headers={"Authorization": f"Bearer {nick_token}"},
     #                       json=nick_post
     #                       )
-    # mary_post_r = client.post("piazza_posts/post",
+    # mary_post_r = client.post("post",
     #                       headers={"Authorization": f"Bearer {mary_token}"},
     #                       json=mary_post
     #                       )

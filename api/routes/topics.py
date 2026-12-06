@@ -14,7 +14,7 @@ from security import get_current_user
 
 router = APIRouter()
 
-@router.get("/topics/{topic}/most-active")
+@router.get("/topics/{topic}/most-active", response_model=schemas.PostBrowseResponse)
 def browse_post(topic: str,
                 current_user: models.User = Depends(get_current_user),
                                 db: Session = Depends(get_db)):
@@ -30,6 +30,6 @@ def browse_post(topic: str,
 
     post = posts_topic_query.first()
     if post:
-        return get_post(post[0], db)
+        return {"posts" : [get_post(post[0], db)]}
     else:
-        return []
+        return {"posts" : []}

@@ -8,10 +8,10 @@ def create_app(db_engine=engine):
     models.Base.metadata.create_all(bind=db_engine)
     app = FastAPI()
     app.include_router(auth.router, prefix="/auth")
-    app.include_router(posts.router, prefix="/piazza_posts")
-    app.include_router(topics.router, prefix="/piazza_posts")
-    app.include_router(reaction.router, prefix="/piazza_posts")
-    app.include_router(comments.router, prefix="/piazza_posts")
+    app.include_router(posts.router)
+    app.include_router(topics.router)
+    app.include_router(reaction.router)
+    app.include_router(comments.router)
     @app.get("/")
     def home():
         return {"message": "Welcome to the Piazza Project"}

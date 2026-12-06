@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 
 
 class CommentCreate(BaseModel):
-    comment_text: str
+    body: str
 
 class CommentResponse(BaseModel):
     post_id: int

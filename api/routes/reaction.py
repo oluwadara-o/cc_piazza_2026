@@ -14,7 +14,7 @@ from security import get_current_user
 router = APIRouter()
 
 @router.post("/post/{post_id}/reaction", response_model=schemas.ReactResponse)
-def post_reaction(post_id, react_type:schemas.ReactPost,
+def post_reaction(post_id: int, react_type:schemas.ReactPost,
                 current_user: models.User = Depends(get_current_user),
                                 db: Session = Depends(get_db)):
     # Create a database user.
@@ -23,6 +23,8 @@ def post_reaction(post_id, react_type:schemas.ReactPost,
         raise HTTPException(status_code=404, detail="Post not found")
     if returned_post.username == current_user.username:
         raise HTTPException(status_code=403, detail="You can't like your own post!")
+    if returned_post.expiration_ts < datetime.now():
+        raise HTTPException(status_code=422, detail="This post is expired!")
 
     returned_reaction = (db.query(models.Reaction).filter(models.Reaction.post_id == post_id)
                          .filter(models.Reaction.username == current_user.username).first())
@@ -33,14 +35,19 @@ def post_reaction(post_id, react_type:schemas.ReactPost,
     db_react = models.Reaction(
         username=current_user.username,
         post_id=post_id,
-        reaction_type=react_type.reaction_type
+        reaction_type=react_type.value
     )
     db.add(db_react)
-    #
-    # db.execute(update(models.Reaction), db_react)
-    #
     db.commit()
     db.refresh(db_react)
-    return {"post_id": db_react.post_id,
-             "reaction_type": db_react.reaction_type,
-             }
+
+    reactions_query = (db.query(models.Reaction.reaction_type)
+                       .filter(models.Reaction.post_id == db_react.post_id))
+    likes_count = reactions_query.filter(models.Reaction.reaction_type == "like").count()
+    dislikes_count = reactions_query.filter(models.Reaction.reaction_type == "dislike").count()
+
+    return {
+        "post_id": db_react.post_id,
+        "like_count": likes_count,
+        "dislike_count": dislikes_count,
+        }

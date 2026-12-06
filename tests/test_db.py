@@ -63,7 +63,7 @@ def test_post_complete(helper_db):
 
     db_post = models.Post(
         title="Concert",
-        message="The concert will be on Jume 1st!!",
+        body="The concert will be on Jume 1st!!",
         username="Lisa",
         creation_ts=datetime.datetime.now(),
         expiration_ts=datetime.datetime.now() + datetime.timedelta(days=1),

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
 
 from . import Base, User
 
@@ -11,5 +11,5 @@ class Post(Base):
 
     title = Column(String, nullable=False)
     body = Column(String, nullable=False)
-    creation_ts = Column(String, nullable=False)
-    expiration_ts = Column(String, nullable=False)
+    creation_ts = Column(DateTime, nullable=False)
+    expiration_ts = Column(DateTime, nullable=False)
