@@ -1,8 +1,10 @@
 "TC07	Tech browsing returns three posts with no initial reactions or comments"
 from datetime import datetime, timedelta
 
-from .test_auth import all_four_login, all_four_register
-from .test_create_post import add_tech_posts
+from freezegun import freeze_time
+
+from .scenarios import  MARY, NICK, OLGA, NESTOR, mary_post, nick_post, olga_post, nestor_post
+
 
 def test_tc07(client_db, add_tech_posts, all_four_login):
     client, db_gen_func = client_db
@@ -41,3 +43,60 @@ def test_tc07(client_db, add_tech_posts, all_four_login):
                              headers={"Authorization": f"Bearer {olga_token}"}
                              )
     assert len(tech_browse.json()['posts']) == 3
+
+def test_tc13(client, all_four_login, add_comments_to_tech_post, add_reactions_to_tech_post):
+    """
+    Browsing returns the correct reaction counts and comments
+    """
+    # client, db_gen_func = client_db
+    olga_token, nick_token, mary_token, nest_token = [login.json()["access_token"] for login in all_four_login]
+    nick_comment_1, olga_comment_1, olga_comment_2, nick_comment_2 = add_comments_to_tech_post
+
+    browse = client.get("post", headers={"Authorization": f"Bearer {olga_token}"})
+    posts = browse.json()['posts']
+    # Assuming ordering- if this changes we'd filter posts by username
+    olga_post = posts[0]
+    nick_post = posts[1]
+    mary_post = posts[2]
+
+    assert olga_post["like_count"] ==0
+    assert len(olga_post["comments"]) == 0
+    assert nick_post["like_count"] == 1
+    assert nick_post["dislike_count"] == 0
+    assert len(nick_post["comments"]) == 0
+    assert mary_post["like_count"] == 2
+    assert mary_post["dislike_count"] == 1
+    assert len(mary_post["comments"]) == 4
+
+
+def test_tc14(client, add_tech_posts, add_health_post, all_four_login):
+    """Nestor creates a Health post"""
+    olga_token, nick_token, mary_token, nest_token = [login.json()["access_token"] for login in all_four_login]
+    nest_post_r = add_health_post
+    #
+    assert nest_post_r.status_code == 201
+    print(nest_post_r)
+    health_browse = client.get("post?topic=Health",
+                             headers={"Authorization": f"Bearer {nest_token}"}
+                             )
+    print(health_browse.text)
+    assert health_browse.status_code == 200
+    assert len(health_browse.json()['posts']) == 1
+    nestor_browse_post = health_browse.json()['posts'][0]
+    print(nestor_browse_post)
+    assert nestor_browse_post['title'] == nestor_post['title']
+    assert nestor_browse_post['body'] == nestor_post['body']
+
+
+def test_tc20(client, all_four_login, add_tech_posts, add_comments_to_health_post,
+                add_comments_to_tech_post, add_reactions_to_tech_post
+              ):
+    """Mary’s post is the most-active Tech post while the relevant Tech posts remain live"""
+    olga_token, nick_token, mary_token, nest_token = [login.json()["access_token"] for login in all_four_login]
+
+    tech_browse = client.get("topics/tech/most-active",
+                             headers={"Authorization": f"Bearer {olga_token}"}
+                             )
+    assert tech_browse.status_code == 200
+    print(tech_browse.json())
+    assert tech_browse.json()['posts'][0]['author'] == MARY['username']

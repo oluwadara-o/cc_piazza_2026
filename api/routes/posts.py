@@ -56,7 +56,7 @@ def structure_post(db, post):
                       .filter(models.Comment.post_id == post.post_id)
                       .order_by(models.Comment.comment_ts.desc()).all())
     comments_list = [comment.comment_text for comment in comments_query]
-    status = 'Live' if post.expiration_ts < datetime.now() else 'Expired'
+    status = 'Expired' if post.expiration_ts < datetime.now() else 'Live'
     return {
         "post_id": post.post_id,
         "author": post.username,

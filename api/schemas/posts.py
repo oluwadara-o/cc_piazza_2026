@@ -9,7 +9,7 @@ allowed_topics_lower = Literal['politics', 'health', 'sport', 'tech']
 
 class PostCreate(BaseModel):
     title: str = Field(min_length=3, max_length=500)
-    body: str = Field(min_length=3, max_length=500)
+    body: str = Field(min_length=3)
     topics: Optional[List[allowed_topics]] = Field(default=[])
     expires_at: datetime
 

@@ -24,7 +24,7 @@ def post_reaction(post_id: int, react_type:schemas.ReactPost,
     if returned_post.username == current_user.username:
         raise HTTPException(status_code=403, detail="You can't like your own post!")
     if returned_post.expiration_ts < datetime.now():
-        raise HTTPException(status_code=422, detail="This post is expired!")
+        raise HTTPException(status_code=409, detail="This post is expired!")
 
     returned_reaction = (db.query(models.Reaction).filter(models.Reaction.post_id == post_id)
                          .filter(models.Reaction.username == current_user.username).first())

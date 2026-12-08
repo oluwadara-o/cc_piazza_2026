@@ -27,6 +27,7 @@ def browse_post(topic: str,
                          .group_by(models.Post.post_id)
                          .order_by( desc("count"), desc(models.Post.creation_ts), models.Post.post_id,)
                            )
+    print(posts_topic_query.all())
 
     post = posts_topic_query.first()
     if post:

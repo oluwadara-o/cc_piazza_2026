@@ -6,14 +6,14 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 # Request body for registration.
 class UserCreate(BaseModel):
-    username: str = Field(min_length=3, max_length=50)
+    username: str = Field(min_length=3, max_length=20)
     email: EmailStr
     password: str = Field(min_length=6)
 
 
 # Request body for login.
 class UserLogin(BaseModel):
-    username: Optional[str] = Field(min_length=3, max_length=50, default=None)
+    username: Optional[str] = Field(min_length=3, max_length=20, default=None)
     email: Optional[EmailStr] = Field(default=None)
     password: str
 

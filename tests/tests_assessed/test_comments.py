@@ -2,43 +2,38 @@
 TC12	Nick and Olga each add at least two comments to Mary’s post
 TC13	Browsing returns the correct reaction counts and comments
 """
-from .test_auth import all_four_login, all_four_register
-from .test_create_post import add_tech_posts
+import database.models as models
+from .scenarios import all_four_register, all_four_login, add_tech_posts, add_comments_to_tech_post, OLGA
 
 
-def test_tc12(client_db, add_tech_posts, all_four_login):
+def test_tc12(client_db, add_comments_to_tech_post, all_four_login):
     client, db_gen_func = client_db
-    olga_post_r, nick_post_r, mary_post_r = add_tech_posts
-    olga_token, nick_token, mary_token, nest_token = [login.json()["access_token"] for login in all_four_login]
-    mary_post_id = mary_post_r.json()['post_id']
+    nick_comment_1, olga_comment_1, olga_comment_2, nick_comment_2 = add_comments_to_tech_post
 
-    nick_comment_1= client.post(f"post/{mary_post_id}/comment",
-                             headers={"Authorization": f"Bearer {nick_token}"},
-                       json={"body": "What an interesting read! Do you have any additonal references"}
-                             )
-    olga_comment_1 = client.post(f"post/{mary_post_id}/comment",
-                                 headers={"Authorization": f"Bearer {olga_token}"},
-                                 json={"body": "Another great article!"}
-                                 )
-    olga_comment_2 = client.post(f"post/{mary_post_id}/comment",
-                            headers={"Authorization": f"Bearer {olga_token}"},
-                            json={"body": "The author has linked posts in profile"}
-                            )
-    nick_comment_2 = client.post(f"post/{mary_post_id}/comment",
-                                 headers={"Authorization": f"Bearer {nick_token}"},
-                                 json={"body": "Thanks Olga!"}
-                                 )
-    assert nick_comment_1.status_code == 200
-    assert olga_comment_1.status_code == 200
-    assert olga_comment_2.status_code == 200
-    assert nick_comment_2.status_code == 200
+    assert nick_comment_1.status_code == 201
+    assert olga_comment_1.status_code == 201
+    assert olga_comment_2.status_code == 201
+    assert nick_comment_2.status_code == 201
 
-    tech_browse = client.get("post?topic=tech",
-                              headers={"Authorization": f"Bearer {olga_token}"}
-                              )
-    print(tech_browse)
-    print(tech_browse.status_code)
-    print(tech_browse.text)
-    print(tech_browse.json())
-    assert False
+    assert nick_comment_1.json()["comment_text"] == "What an interesting read! Do you have any additional references"
+    assert olga_comment_1.json()["comment_text"] == "Another great article!"
+    assert olga_comment_2.json()["comment_text"] == "The author has linked posts in profile"
+    assert nick_comment_2.json()["comment_text"] == "Thanks Olga!"
 
+    # Check one of the comments is in the database
+    db = next(db_gen_func())
+
+    olga_comment_2_db_query = (db.query(models.Comment)
+                         .filter(models.Comment.comment_text == "The author has linked posts in profile"))
+    assert olga_comment_2_db_query.count() == 1
+    assert olga_comment_2_db_query.first().username == OLGA["username"]
+
+def test_tc16(client, add_comments_to_health_post, all_four_login):
+    """	Mary comments on Nestor’s live Health post"""
+    mary_comment_1 = add_comments_to_health_post
+
+    print(mary_comment_1.text)
+    assert mary_comment_1.status_code == 201
+    print(mary_comment_1.json())
+
+    assert mary_comment_1.json()["comment_text"] == "Hello would you be interested in a PhD project on AstroDentistry?"
