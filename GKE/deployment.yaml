@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: piazza-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: piazza-app
+  template:
+    metadata:
+      labels:
+        app: piazza-app
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: piazza-app
+          image: europe-west1-docker.pkg.dev/bbk-advanced-cc-dara-2026/piazza-app-repo/piazza-coursework:v1
+          env:
+            - name: JWT_SECRET
+              value: "insert_your_jwt_secret_here"
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 250m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
