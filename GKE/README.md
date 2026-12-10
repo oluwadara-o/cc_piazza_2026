@@ -17,6 +17,7 @@ Updating to a second versioned image succeeds and preserves the data.
 The cloud resources are cleaned up after evidence collection.
 
 https://docs.cloud.google.com/build/docs/build-push-docker-image
+cp CKE/Dockerfile Dockerfile
 
 gcloud artifacts repositories create piazz-app-repo --repository-format=docker \
     --location=europe-west1 --description="Docker repository" --mode=standard-repository
@@ -30,9 +31,9 @@ PROJECT_ID=bbk-advanced-cc-dara-2026
 REPOSITORY=piazza-app-repo
 REGION=europe-west1
 IMAGE_BASE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/piazza-coursework"
-printf '%s\n' "${IMAGE_BASE}:v1"
+printf '%s\n' "${IMAGE_BASE}:v2"
 
-gcloud builds submit . --tag="${IMAGE_BASE}:v1" \
+gcloud builds submit . --tag="${IMAGE_BASE}:v2" \
   --project="$PROJECT_ID" --region="$REGION"
 
 
@@ -80,9 +81,46 @@ kubectl get nodes
 kubectl config set-context --current --namespace=default
 
 kubectl config current-context
-grep 'image:' deployment/deployment.yaml
+grep 'image:' GKE/deployment.yaml
 
-kubectl apply -f deployment/
+kubectl apply -f GKE/
 kubectl rollout status deployment/piazza-app --timeout=10m
 kubectl get pods -l app=piazza-app
 kubectl get service piazza-app
+
+Replace Strategy
+https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#updating-a-deployment
+.spec.strategy.type==Recreate.
+
+LoadBalancer
+kubectl expose deployment piazza-app --name=piazza-app-public \
+  --type=LoadBalancer --port=80 --target-port=8080
+
+https://kubernetes.io/docs/tutorials/configuration/configure-persistent-volume-storage/
+
+kubectl apply -f https://k8s.io/examples/pods/storage/pv-volume.yaml
+kubectl get pv task-pv-volume
+kubectl get pvc task-pv-claim
+
+pv task-pv-volume
+kubectl delete pvc task-pv-claim
+
+kubectl exec -it --root piazza-app-55b75bcb5f-kgjnc -- /bin/bash
+
+###Debugging
+kubectl get pods -l app=piazza-app
+kubectl logs -l app=piazza-app
+kubectl get events
+kubectl delete pod piazza-app-55b75bcb5f-kgjnc
+
+
+Demonstrate:
+
+The deployed API works through the Service address.
+
+
+A post created through the deployed API is stored successfully.
+Deleting the application Pod causes Kubernetes to create a replacement.
+The replacement Pod can retrieve the previously stored post.
+Updating to a second versioned image succeeds and preserves the data.
+The cloud resources are cleaned up after evidence collection.

@@ -7,25 +7,35 @@ spec:
   selector:
     matchLabels:
       app: piazza-app
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:
         app: piazza-app
     spec:
+      volumes:
+        - name: task-pv-storage
+          persistentVolumeClaim:
+            claimName: task-pv-claim
       securityContext:
         runAsNonRoot: true
         seccompProfile:
-          type: RuntimeDefault
-      containers:
         - name: piazza-app
-          image: europe-west1-docker.pkg.dev/bbk-advanced-cc-dara-2026/piazza-app-repo/piazza-coursework:v1
+          image: europe-west1-docker.pkg.dev/bbk-advanced-cc-dara-2026/piazza-app-repo/piazza-coursework:v2
           env:
             - name: JWT_SECRET
               value: "insert_your_jwt_secret_here"
+            - name: DATABASE_URL
+              value: "sqlite:////data/piazza.db" "sqlite:////app/piazza.db"
+          volumeMounts:
+            - name: sqlite-storage
+              mountPath: /data
           ports:
             - name: http
               containerPort: 8080
           securityContext:
+            fsGroup: 10001
             allowPrivilegeEscalation: false
             capabilities:
               drop: [ALL]
@@ -38,9 +48,9 @@ spec:
               memory: 512Mi
           readinessProbe:
             httpGet:
-              path: /health
+              path: /
               port: http
           livenessProbe:
             httpGet:
-              path: /health
+              path: /
               port: http

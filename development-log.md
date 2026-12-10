@@ -34,6 +34,7 @@ Feat: add placeholder tests for auth Dara 18/11/2026 21:40
 Use .env file to store secret but manually coping it to command line
 TODO: add to gitignore
 
+
 Feat: add tests for registering and login Dara 22/11/2026 18:22
 Add first required test use case
 
@@ -68,3 +69,9 @@ Have topics also use the same response model
 Make sure comments and reaction can't be added to expired posts
 Change ts types in posts to DateTime to allow native comaprisons
 TODO: add asserts inside of set up code to make source of errors clear
+
+
+fix: Debug GKE resources to deploy on k8
+Rough draft for files in RoughDraft folder as I was debugging
+Have tried to keep files outside up to date but saved copied in case 
+I missed anything or had trouble recreating fixes
