@@ -27,18 +27,18 @@ def all_four_login(client, all_four_register):
 
 
 olga_post = {"title": "The Importance of AI",
-             "body": "AvecVou",
+             "body": "As generative models start to cause am impact....",
              "topics": ["Tech"],
              "expires_at": datetime.strftime(datetime.now() + timedelta(hours=24), "%Y-%m-%d %H:%M:%S"),
              }
-nick_post = {"title": "HPC Moredenisation",
-             "body": "AvecVou",
+nick_post = {"title": "HPC Modernisation",
+             "body": "With the rising costs of compute....",
              "topics": ["Tech"],
              "expires_at": datetime.strftime(datetime.now() + timedelta(hours=24), "%Y-%m-%d %H:%M:%S"),
              }
-mary_post = {"title": "BDT optiomisations at the LHC",
-             "body": "AvecVou",
-             "topics": ["Tech", "Politics"],
+mary_post = {"title": "BDT optimisations at the LHC",
+             "body": "Millisecond analysis of Tau Neutrino Collisions",
+             "topics": ["Tech"],
              "expires_at": datetime.strftime(datetime.now() + timedelta(hours=24), "%Y-%m-%d %H:%M:%S"),
              }
 nestor_post = {"title": "Dentistry in the Philosophical Age",

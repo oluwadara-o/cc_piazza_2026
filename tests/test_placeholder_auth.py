@@ -1,4 +1,4 @@
-"""Placeholder tests for authentication"""
+"""Copied from week 4 auth code"""
 from security import hash_password, verify_password
 
 USER = {"username": "student", "email": "student@example.com", "password": "secret123"}
@@ -10,23 +10,6 @@ def test_password_hash():
     assert verify_password(USER["password"], hashed)
     assert not verify_password("wrong", hashed)
 
-
-def test_login_and_profile(client):
-    registered = client.post("/auth/register", json=USER)
-    assert registered.status_code == 201
-    assert set(registered.json()) == {"username", "email"}
-    login = client.post("/auth/login", json=USER)
-    assert login.status_code == 200
-    token = login.json()["access_token"]
-    # profile = client.get("/profile/me", headers={"Authorization": f"Bearer {token}"})
-    # assert profile.status_code == 200
-    # assert profile.json() == registered.json()
-
-
-# def test_profile_requires_token(client):
-#     response = client.get("/profile/me")
-#     assert response.status_code == 401
-#     assert response.json() == {"detail": "Not authenticated"}
 
 def test_deny_duplicate_registration(client):
     client.post("/auth/register", json=USER)

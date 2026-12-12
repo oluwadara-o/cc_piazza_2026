@@ -1,10 +1,3 @@
-"""
-TC03	Olga’s request without a token is rejected
-TC04	Olga creates a Tech post with an expiry timestamp
-TC05	Nick creates another Tech post
-TC06	Mary creates another Tech post
-"""
-
 from datetime import datetime, timedelta
 
 import database.models as models
@@ -12,20 +5,21 @@ from .scenarios import OLGA, NICK, MARY, all_four_register, all_four_login, olga
 
 
 def test_tc03(client, all_four_login):
+    """Olga’s request without a token is rejected"""
     olga_login, nick_login, mary_login, nest_login = all_four_login
     profile = client.post("post",
                           json={"title": "Hello Calgary",
-                                "body": "AvecVou",
-                                "topics": ["Poetry"],
+                                "body": "The Sunset Rises....",
+                                "topics": ["Tech"],
                                 "expires_at": datetime.strftime(datetime.now() + timedelta(hours=24),
-                                                                "%Y-%m-%d %H:%M:%S"),
+                                                                "%Y-%m-%d %H:%M:%S%Z"),
                                 "username": OLGA["username"]}
                           )
-    print(profile.text)
     assert profile.status_code == 401
 
 
-def test_tc04(client_db, all_four_login):
+def test_tc04_create_tech_post(client_db, all_four_login):
+    """Olga creates a Tech post with an expiry timestamp"""
     client, db = client_db
 
     olga_login, nick_login, mary_login, nest_login = all_four_login
@@ -37,17 +31,17 @@ def test_tc04(client_db, all_four_login):
     print(profile.text)
     assert profile.status_code == 201
 
-    # db = next(get_db())
     db = db()
     db = next(db)
-    print(db)
-    print(type(db))
 
-    print(db.query(models.Topic).first().topic_name)
     assert db.query(models.Topic).first().topic_name == "tech"
 
 
-def test_tc05_06(client_db, add_tech_posts):
+def test_tc05_06_more_tech_posts(client_db, add_tech_posts):
+    """
+    Nick creates another Tech post
+    Mary creates another Tech post
+    """
     client, db_gen_func = client_db
     olga_post_r, nick_post_r, mary_post_r = add_tech_posts
 
@@ -60,7 +54,6 @@ def test_tc05_06(client_db, add_tech_posts):
 
     db = next(db_gen_func())
 
-    print(db.query(models.Topic).first().topic_name)
     topics = db.query(models.Topic).filter(models.Topic.topic_name == "tech").all()
 
     topic_results = [(topic.post_id, topic.topic_name) for topic in topics]
@@ -74,7 +67,7 @@ def test_tc05_06(client_db, add_tech_posts):
         db_body = db.query(models.Post).filter(models.Post.post_id == returned_post.json()["post_id"]).first().body
         assert db_body == olga_post["body"]
 
-def test_tc14(client_db, add_tech_posts, add_health_post):
+def test_tc14(client, add_tech_posts, add_health_post):
     """Nestor creates a Health post"""
     nest_post = add_health_post
 

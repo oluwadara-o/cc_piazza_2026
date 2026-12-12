@@ -4,7 +4,7 @@ from freezegun import freeze_time
 
 from .scenarios import  MARY, NICK, OLGA, NESTOR, mary_post, nick_post, olga_post, nestor_post
 
-def test_tc17(client, add_tech_posts, add_health_post, add_comments_to_health_post, all_four_login):
+def test_tc17_reaction_reject_after_expiry(client, add_tech_posts, add_health_post, add_comments_to_health_post, all_four_login):
     """Mary’s attempted reaction after its expiry is rejected"""
     olga_token, nick_token, mary_token, nest_token = [login.json()["access_token"] for login in all_four_login]
     nest_post_r = add_health_post
@@ -23,7 +23,7 @@ def test_tc17(client, add_tech_posts, add_health_post, add_comments_to_health_po
     assert mary_react.status_code == 409
 
 
-def test_tc18(client, add_tech_posts, add_health_post, add_comments_to_health_post):
+def test_tc18_expired_post_readable(client, add_tech_posts, add_health_post, add_comments_to_health_post):
     """The expired Health post remains readable with its existing comment"""
     nest_post_r = add_health_post
     print(nest_post_r)

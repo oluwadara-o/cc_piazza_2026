@@ -6,23 +6,28 @@ from freezegun import freeze_time
 from .scenarios import  MARY, NICK, OLGA, NESTOR, mary_post, nick_post, olga_post, nestor_post
 
 
-def test_tc07(client_db, add_tech_posts, all_four_login):
+def test_tc07_initial_tech_browsing(client_db, add_tech_posts, all_four_login):
+    """Tech browsing returns three posts with no initial reactions or comments"""
     client, db_gen_func = client_db
     olga_post_r, nick_post_r, mary_post_r = add_tech_posts
     olga_token, nick_token, mary_token, nest_token = [login.json()["access_token"] for login in all_four_login]
     tech_browse = client.get("post?topic=tech",
                               headers={"Authorization": f"Bearer {olga_token}"}
                               )
-
-    print(tech_browse)
-    print(tech_browse.status_code)
-    print(tech_browse.text)
-    print(tech_browse.json())
-
     assert tech_browse.status_code == 200
     assert len(tech_browse.json()["posts"]) == 3
+    for post in tech_browse.json()["posts"]:
+        assert post["comments"] == []
+        assert post["like_count"] == 0
+        assert post["dislike_count"] == 0
 
-    # Additonal post and test
+def test_topic_filtering(client_db, add_tech_posts, all_four_login):
+    """Tech browsing returns three posts with no initial reactions or comments"""
+    client, db_gen_func = client_db
+    olga_post_r, nick_post_r, mary_post_r = add_tech_posts
+    olga_token, nick_token, mary_token, nest_token = [login.json()["access_token"] for login in all_four_login]
+
+    # Additional post and test
     client.post("post",
                               headers={"Authorization": f"Bearer {mary_token}"},
                               json={"title": "Counter Variance Philosophy",
@@ -44,7 +49,7 @@ def test_tc07(client_db, add_tech_posts, all_four_login):
                              )
     assert len(tech_browse.json()['posts']) == 3
 
-def test_tc13(client, all_four_login, add_comments_to_tech_post, add_reactions_to_tech_post):
+def test_tc13_correct_reaction_counts(client, all_four_login, add_comments_to_tech_post, add_reactions_to_tech_post):
     """
     Browsing returns the correct reaction counts and comments
     """
@@ -69,7 +74,7 @@ def test_tc13(client, all_four_login, add_comments_to_tech_post, add_reactions_t
     assert len(mary_post["comments"]) == 4
 
 
-def test_tc14(client, add_tech_posts, add_health_post, all_four_login):
+def test_tc14_add_health_post(client, add_tech_posts, add_health_post, all_four_login):
     """Nestor creates a Health post"""
     olga_token, nick_token, mary_token, nest_token = [login.json()["access_token"] for login in all_four_login]
     nest_post_r = add_health_post
@@ -88,7 +93,7 @@ def test_tc14(client, add_tech_posts, add_health_post, all_four_login):
     assert nestor_browse_post['body'] == nestor_post['body']
 
 
-def test_tc20(client, all_four_login, add_tech_posts, add_comments_to_health_post,
+def test_tc20_most_active_post(client, all_four_login, add_tech_posts, add_comments_to_health_post,
                 add_comments_to_tech_post, add_reactions_to_tech_post
               ):
     """Mary’s post is the most-active Tech post while the relevant Tech posts remain live"""

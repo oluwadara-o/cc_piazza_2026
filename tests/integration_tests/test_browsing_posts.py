@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from tests.tests_assessed.scenarios import all_four_register, all_four_login, add_tech_posts, olga_post, nick_post
+from tests.integration_tests.scenarios import all_four_register, all_four_login, add_tech_posts, olga_post, nick_post
 
 nestor_sports_post = {"title": "Physiotherapy in a Post Truth Era",
              "body": "Pain is Imaginary. Your body is a cage...",

@@ -1,6 +1,6 @@
 import os
 
-from tests.tests_assessed.scenarios import *
+from tests.integration_tests.scenarios import *
 
 # Set a test-only secret before importing application/security.
 os.environ["JWT_SECRET"] = "test-only-secret-not-for-deployment-123456789"

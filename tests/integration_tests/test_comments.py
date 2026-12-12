@@ -6,7 +6,8 @@ import database.models as models
 from .scenarios import all_four_register, all_four_login, add_tech_posts, add_comments_to_tech_post, OLGA
 
 
-def test_tc12(client_db, add_comments_to_tech_post, all_four_login):
+def test_tc12_add_comments(client_db, add_comments_to_tech_post, all_four_login):
+    """Nick and Olga each add at least two comments to Mary’s post"""
     client, db_gen_func = client_db
     nick_comment_1, olga_comment_1, olga_comment_2, nick_comment_2 = add_comments_to_tech_post
 
@@ -28,7 +29,7 @@ def test_tc12(client_db, add_comments_to_tech_post, all_four_login):
     assert olga_comment_2_db_query.count() == 1
     assert olga_comment_2_db_query.first().username == OLGA["username"]
 
-def test_tc16(client, add_comments_to_health_post, all_four_login):
+def test_tc16_add_comment_to_live_post(client, add_comments_to_health_post, all_four_login):
     """	Mary comments on Nestor’s live Health post"""
     mary_comment_1 = add_comments_to_health_post
 
