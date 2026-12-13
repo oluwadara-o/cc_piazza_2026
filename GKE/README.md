@@ -1,43 +1,12 @@
-Deploy Piazza on Google Kubernetes Engine using:
+#### Pre set up- create the resources needed
 
-One API replica.
-A Kubernetes Deployment using the Recreate strategy.
-A LoadBalancer Service.
-A PersistentVolumeClaim mounted at the SQLite database location.
-Configuration and a Kubernetes Secret for the required settings.
-Keep the JWT signing secret consistent across Pod replacement and application updates. Do not commit real secret values or secret manifests containing credentials.
-
-Demonstrate:
-
-The deployed API works through the Service address.
-A post created through the deployed API is stored successfully.
-Deleting the application Pod causes Kubernetes to create a replacement.
-The replacement Pod can retrieve the previously stored post.
-Updating to a second versioned image succeeds and preserves the data.
-The cloud resources are cleaned up after evidence collection.
-
-https://docs.cloud.google.com/build/docs/build-push-docker-image
-cp CKE/Dockerfile Dockerfile
-
-gcloud artifacts repositories create piazz-app-repo --repository-format=docker \
-    --location=europe-west1 --description="Docker repository" --mode=standard-repository
-
+```commandline
 gcloud artifacts repositories create piazza-app-repo --repository-format=docker\
     --location=europe-west1 --description="Docker repository" --mode=standard-repository
+```
 
-#https://stackoverflow.com/questions/58327157/specify-dockerfile-for-gcloud-build-submit
-
-PROJECT_ID=bbk-advanced-cc-dara-2026
-REPOSITORY=piazza-app-repo
-REGION=europe-west1
-IMAGE_BASE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/piazza-coursework"
-printf '%s\n' "${IMAGE_BASE}:v2"
-
-gcloud builds submit . --tag="${IMAGE_BASE}:v2" \
-  --project="$PROJECT_ID" --region="$REGION"
-
-
-To create the nodes:
+Create Cluster
+```commandline
 gcloud beta container \
     --project "bbk-advanced-cc-dara-2026" clusters create "piazza-gke" \
     --zone "europe-west1-b" \
@@ -73,8 +42,31 @@ gcloud beta container \
     --shielded-integrity-monitoring \
     --no-shielded-secure-boot \
     --node-locations "europe-west1-b"
+```
 
+#### Set up
+PROJECT_ID=bbk-advanced-cc-dara-2026
+REPOSITORY=piazza-app-repo
+REGION=europe-west1
+IMAGE_BASE="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/piazza-coursework"
+printf '%s\n' "${IMAGE_BASE}:v2"
 gcloud container clusters get-credentials piazza-gke --zone europe-west1-b --project bbk-advanced-cc-dara-2026
+
+Deploy the image
+```commandline
+cp GKE/Dockerfile Dockerfile
+gcloud builds submit . --tag="${IMAGE_BASE}:v2" \
+  --project="$PROJECT_ID" --region="$REGION"
+```
+
+Create the pods and services:
+```commandline
+kubectl apply -f GKE/
+kubectl expose deployment piazza-app --name=piazza-app-public \
+  --type=LoadBalancer --port=80 --target-port=8080
+```
+
+
 
 kubectl config current-context
 kubectl get nodes

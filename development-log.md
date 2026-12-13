@@ -81,3 +81,5 @@ In particular the required test cases need to be more descriptive
 Also noticed that tech posts were not remaining live so changed the dates to ensure that
 was fixed
 Finally updated the post requests to use a TZ
+
+fix Update docker and deployment files to update after rough drafts
