@@ -25,7 +25,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: piazza-app
-          image: europe-west1-docker.pkg.dev/bbk-advanced-cc-dara-2026/piazza-app-repo/piazza-coursework:v7
+          image: daraodmg/piazza-api@sha256:dbf44a2234ddb9482cdd172c4b9419aac927511c91fd4a613b4ceaec91f294b3
           env:
             - name: JWT_SECRET
               value: "insert_your_jwt_secret_here"
