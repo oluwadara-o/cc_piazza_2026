@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, tzinfo, timezone
 
 import pytest
 
@@ -29,24 +29,28 @@ def all_four_login(client, all_four_register):
 olga_post = {"title": "The Importance of AI",
              "body": "As generative models start to cause am impact....",
              "topics": ["Tech"],
-             "expires_at": datetime.strftime(datetime.now() + timedelta(hours=24), "%Y-%m-%d %H:%M:%S"),
+             "expires_at":  "2051-03-01T12:00:00Z",
              }
 nick_post = {"title": "HPC Modernisation",
              "body": "With the rising costs of compute....",
              "topics": ["Tech"],
-             "expires_at": datetime.strftime(datetime.now() + timedelta(hours=24), "%Y-%m-%d %H:%M:%S"),
+             "expires_at": datetime.strftime(datetime(year=2051, month=1, day=1, hour=1, tzinfo=timezone.utc), "%Y-%m-%d %H:%M:%S%z"),
              }
 mary_post = {"title": "BDT optimisations at the LHC",
              "body": "Millisecond analysis of Tau Neutrino Collisions",
              "topics": ["Tech"],
-             "expires_at": datetime.strftime(datetime.now() + timedelta(hours=24), "%Y-%m-%d %H:%M:%S"),
+             "expires_at": "2051-06-01T12:00:00Z",
              }
 nestor_post = {"title": "Dentistry in the Philosophical Age",
              "body": "Theoretical Dentistry is Revolutionising Old Age care as....",
              "topics": ["Health"],
-             "expires_at": datetime.strftime(datetime.now() + timedelta(minutes=60), "%Y-%m-%d %H:%M:%S"),
+             "expires_at": datetime.strftime(datetime.now(tz=timezone.utc) + timedelta(minutes=60), "%Y-%m-%dT%H:%M:%S%z"),
              }
-
+nestor_sports_post = {"title": "Physiotherapy in a Post Truth Era",
+             "body": "Pain is Imaginary. Your body is a cage...",
+             "topics": ["Sport"],
+             "expires_at": datetime.strftime(datetime.now(tz=timezone.utc) + timedelta(minutes=2), "%Y-%m-%dT%H:%M:%S%z"),
+             }
 
 @pytest.fixture
 def add_tech_posts(client, all_four_login):
@@ -152,3 +156,12 @@ def add_comments_to_health_post(client, add_health_post, all_four_login):
         print(mary_comment_1.text)
         assert mary_comment_1.status_code == 201
     return mary_comment_1
+
+@pytest.fixture
+def add_sports_post(client, all_four_login):
+    olga_token, nick_token, mary_token, nest_token = [login.json()["access_token"] for login in all_four_login]
+    nest_post_r = client.post("post",
+                              headers={"Authorization": f"Bearer {nest_token}"},
+                              json=nestor_sports_post
+                              )
+    return nest_post_r

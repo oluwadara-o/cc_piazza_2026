@@ -38,3 +38,15 @@ def test_tc16_add_comment_to_live_post(client, add_comments_to_health_post, all_
     print(mary_comment_1.json())
 
     assert mary_comment_1.json()["comment_text"] == "Hello would you be interested in a PhD project on AstroDentistry?"
+
+
+def test_empty_comments_denied(client, add_sports_post, all_four_login):
+    """Attempt empty comments on Sports post"""
+    olga_token, nick_token, mary_token, nest_token = [login.json()["access_token"] for login in all_four_login]
+    olga_comment_1 = client.post(f"post/{1}/comment",
+                                 headers={"Authorization": f"Bearer {olga_token}"},
+                                 json={"body": ""}
+                             )
+
+    print(olga_comment_1.text)
+    assert olga_comment_1.status_code == 422

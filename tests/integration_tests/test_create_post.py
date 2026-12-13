@@ -4,7 +4,7 @@ import database.models as models
 from .scenarios import OLGA, NICK, MARY, all_four_register, all_four_login, olga_post, add_tech_posts, NESTOR
 
 
-def test_tc03(client, all_four_login):
+def test_tc03_reject_request_without_token(client, all_four_login):
     """Olga’s request without a token is rejected"""
     olga_login, nick_login, mary_login, nest_login = all_four_login
     profile = client.post("post",
@@ -67,7 +67,7 @@ def test_tc05_06_more_tech_posts(client_db, add_tech_posts):
         db_body = db.query(models.Post).filter(models.Post.post_id == returned_post.json()["post_id"]).first().body
         assert db_body == olga_post["body"]
 
-def test_tc14(client, add_tech_posts, add_health_post):
+def test_tc14_add_health_posts(client, add_tech_posts, add_health_post):
     """Nestor creates a Health post"""
     nest_post = add_health_post
 

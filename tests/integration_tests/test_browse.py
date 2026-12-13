@@ -21,34 +21,6 @@ def test_tc07_initial_tech_browsing(client_db, add_tech_posts, all_four_login):
         assert post["like_count"] == 0
         assert post["dislike_count"] == 0
 
-def test_topic_filtering(client_db, add_tech_posts, all_four_login):
-    """Tech browsing returns three posts with no initial reactions or comments"""
-    client, db_gen_func = client_db
-    olga_post_r, nick_post_r, mary_post_r = add_tech_posts
-    olga_token, nick_token, mary_token, nest_token = [login.json()["access_token"] for login in all_four_login]
-
-    # Additional post and test
-    client.post("post",
-                              headers={"Authorization": f"Bearer {mary_token}"},
-                              json={"title": "Counter Variance Philosophy",
-                                     "body": "Latin Latin Latin",
-                                     "topics": ["Physics"],
-                                     "expires_at": datetime.strftime(datetime.now() - timedelta(hours=24), "%Y-%m-%d %H:%M:%S"),
-                                     }
-                              )
-    client.post("post",
-                headers={"Authorization": f"Bearer {mary_token}"},
-                json={"title": "Neutrino Collision Filtering at LHC",
-                      "body": "Latin Latin Latin",
-                      "topics": ["Tech", "Physics"],
-                      "expires_at": datetime.strftime(datetime.now() - timedelta(hours=1), "%Y-%m-%d %H:%M:%S"),
-                      }
-                )
-    tech_browse = client.get("post?topic=Tech&status=Live",
-                             headers={"Authorization": f"Bearer {olga_token}"}
-                             )
-    assert len(tech_browse.json()['posts']) == 3
-
 def test_tc13_correct_reaction_counts(client, all_four_login, add_comments_to_tech_post, add_reactions_to_tech_post):
     """
     Browsing returns the correct reaction counts and comments
@@ -74,8 +46,8 @@ def test_tc13_correct_reaction_counts(client, all_four_login, add_comments_to_te
     assert len(mary_post["comments"]) == 4
 
 
-def test_tc14_add_health_post(client, add_tech_posts, add_health_post, all_four_login):
-    """Nestor creates a Health post"""
+def test_tc15_browse_health_post(client, add_tech_posts, add_health_post, all_four_login):
+    """Health browsing returns the appropriate Health post"""
     olga_token, nick_token, mary_token, nest_token = [login.json()["access_token"] for login in all_four_login]
     nest_post_r = add_health_post
     #

@@ -75,3 +75,9 @@ fix: Debug GKE resources to deploy on k8
 Rough draft for files in RoughDraft folder as I was debugging
 Have tried to keep files outside up to date but saved copied in case 
 I missed anything or had trouble recreating fixes
+
+fix: Rename and reorder test for clarity
+In particular the required test cases need to be more descriptive
+Also noticed that tech posts were not remaining live so changed the dates to ensure that
+was fixed
+Finally updated the post requests to use a TZ

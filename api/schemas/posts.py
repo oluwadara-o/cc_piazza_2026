@@ -2,7 +2,7 @@
 from datetime import datetime
 from typing import Optional, List, Literal, Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, AwareDatetime
 
 allowed_topics       = Literal['Politics', 'Health', 'Sport', 'Tech']
 allowed_topics_lower = Literal['politics', 'health', 'sport', 'tech']
@@ -11,7 +11,7 @@ class PostCreate(BaseModel):
     title: str = Field(min_length=3, max_length=500)
     body: str = Field(min_length=3)
     topics: Optional[List[allowed_topics]] = Field(default=[])
-    expires_at: datetime
+    expires_at: AwareDatetime
 
 class PostCreateResponse(BaseModel):
     post_id: int
