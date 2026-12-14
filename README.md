@@ -32,13 +32,13 @@ mv deployment/.env.example deployment/.env
 ```
 ### Pull the docker image from docker hub
 ```commandline
-docker pull sha256:dbf44a2234ddb9482cdd172c4b9419aac927511c91fd4a613b4ceaec91f294b3
+docker pull daraodmg/piazza-api@sha256:dbf44a2234ddb9482cdd172c4b9419aac927511c91fd4a613b4ceaec91f294b3
 ```
 # To run:
 ```commandline
 docker run -d --name piazza-container -p 80:8000 --env-file deployment/.env \
    --mount type=volume,source=piazza-data,target=/data \
-   piazza-api:1
+   piazza-api:9
 ```
 
 # GKE

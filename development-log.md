@@ -83,3 +83,5 @@ was fixed
 Finally updated the post requests to use a TZ
 
 fix Update docker and deployment files to update after rough drafts
+fix: Remove GKE evidence
+fix: Add correct docker image to README
